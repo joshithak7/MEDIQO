@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.authentication
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -190,7 +192,7 @@ fun PharmacistLoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(MaterialTheme.colorScheme.background)
             .imePadding()
     ) {
         AppTopBar(
@@ -212,7 +214,7 @@ fun PharmacistLoginScreen(
                 Text(
                     "Sign in with your registered pharmacist email and password.",
                     style = AppTypography.BodyMedium,
-                    color = AppColors.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -265,7 +267,7 @@ fun PharmacistLoginScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("New pharmacist?", style = AppTypography.BodyMedium, color = AppColors.TextSecondary)
+                Text("New pharmacist?", style = AppTypography.BodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 AppTextActionButton(text = "Register Account", onClick = onGoToRegister)
             }
         }
@@ -289,7 +291,7 @@ fun RegisterPharmacistScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(MaterialTheme.colorScheme.background)
             .imePadding()
     ) {
         AppTopBar(
@@ -357,7 +359,7 @@ fun ForgotPasswordScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(MaterialTheme.colorScheme.background)
             .imePadding()
     ) {
         AppTopBar(title = "Forgot Password", subtitle = "Verify your email", onBackClick = onBack)
@@ -374,7 +376,7 @@ fun ForgotPasswordScreen(
                 Text(
                     "Enter your registered email address to generate a time-limited 6-digit reset verification code.",
                     style = AppTypography.BodyMedium,
-                    color = AppColors.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (state.generalError != null) {
@@ -420,7 +422,7 @@ fun ResetPasswordScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(MaterialTheme.colorScheme.background)
             .imePadding()
     ) {
         AppTopBar(title = "Reset Password", subtitle = email, onBackClick = onBack)
@@ -491,7 +493,7 @@ fun LoginSuccessScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(AppDimensions.SpaceXL),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -524,7 +526,7 @@ fun LoginSuccessScreen(
         Text(
             text = "Signed in as ${session?.pharmacist?.fullName ?: "Pharmacist"} (${session?.pharmacist?.role?.displayName ?: "Authorized"}).",
             style = AppTypography.BodyMedium,
-            color = AppColors.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
         if (session?.isOfflineDemoSession == true) {

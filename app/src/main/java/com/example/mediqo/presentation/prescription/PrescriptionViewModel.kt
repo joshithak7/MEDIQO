@@ -46,7 +46,8 @@ data class PrescriptionUiState(
     val activePrescription: Prescription? = null,
     val editableItems: List<ExtractedMedicineItem> = emptyList(),
     val pharmacistNotes: String = "",
-    val statusMessage: String? = null
+    val statusMessage: String? = null,
+    val scanSessionId: String = ""
 )
 
 sealed interface PrescriptionUiEvent {
@@ -89,11 +90,17 @@ class PrescriptionViewModel @Inject constructor(
                     }.getOrNull()
                 }
             }
+            val sessionId = java.util.UUID.randomUUID().toString()
             _uiState.update {
                 it.copy(
                     selectedUri = uri,
                     selectedFileType = if (isPdf) "PDF" else "IMAGE",
                     previewBitmap = bitmap,
+                    activePrescription = null,
+                    editableItems = emptyList(),
+                    pharmacistNotes = "",
+                    statusMessage = null,
+                    scanSessionId = sessionId,
                     errorMessage = if (bitmap == null) "Could not preview selected file. Try JPG, PNG, or single-page PDF." else null
                 )
             }
@@ -105,15 +112,23 @@ class PrescriptionViewModel @Inject constructor(
             val bitmap = withContext(Dispatchers.IO) {
                 runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()
             }
+            val sessionId = java.util.UUID.randomUUID().toString()
             _uiState.update {
                 it.copy(
                     selectedUri = Uri.fromFile(file),
                     selectedFileType = "IMAGE",
                     previewBitmap = bitmap,
-                    errorMessage = null
+                    activePrescription = null,
+                    editableItems = emptyList(),
+                    pharmacistNotes = "",
+                    statusMessage = null,
+                    scanSessionId = sessionId,
+                    errorMessage = if (bitmap == null) "Could not decode captured photo. Please retake." else null
                 )
             }
-            _events.emit(PrescriptionUiEvent.OpenProcessing)
+            if (bitmap != null) {
+                _events.emit(PrescriptionUiEvent.OpenProcessing)
+            }
         }
     }
 

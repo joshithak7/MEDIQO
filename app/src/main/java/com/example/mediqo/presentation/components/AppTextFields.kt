@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.components
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -107,10 +109,10 @@ fun AppTextField(
                 unfocusedContainerColor = AppColors.Surface,
                 disabledContainerColor = AppColors.SurfaceVariant,
                 focusedLabelColor = AppColors.PrimaryPurple,
-                unfocusedLabelColor = AppColors.TextSecondary,
+                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 cursorColor = AppColors.PrimaryPurple
             ),
-            textStyle = AppTypography.BodyMedium.copy(color = AppColors.TextPrimary)
+            textStyle = AppTypography.BodyMedium.copy(color = MaterialTheme.colorScheme.onSurface)
         )
         if (!errorText.isNullOrBlank()) {
             Text(
@@ -158,7 +160,7 @@ fun AppPasswordField(
                 Icon(
                     imageVector = if (visible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                     contentDescription = if (visible) "Hide password" else "Show password",
-                    tint = AppColors.TextSecondary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -198,7 +200,7 @@ fun AppSearchField(
                     Icon(
                         imageVector = Icons.Rounded.Clear,
                         contentDescription = "Clear search",
-                        tint = AppColors.TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(AppDimensions.IconSM)
                     )
                 }
@@ -212,7 +214,7 @@ fun AppSearchField(
             unfocusedContainerColor = AppColors.Surface,
             cursorColor = AppColors.PrimaryPurple
         ),
-        textStyle = AppTypography.BodyMedium.copy(color = AppColors.TextPrimary),
+        textStyle = AppTypography.BodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
     )
 }
@@ -258,7 +260,7 @@ fun <T> AppDropdownField(
                     focusedContainerColor = AppColors.Surface,
                     unfocusedContainerColor = AppColors.Surface
                 ),
-                textStyle = AppTypography.BodyMedium.copy(color = AppColors.TextPrimary)
+                textStyle = AppTypography.BodyMedium.copy(color = MaterialTheme.colorScheme.onSurface)
             )
             ExposedDropdownMenu(
                 expanded = expanded,
@@ -336,7 +338,7 @@ fun AppDatePickerField(
                     focusedContainerColor = AppColors.Surface,
                     unfocusedContainerColor = AppColors.Surface
                 ),
-                textStyle = AppTypography.BodyMedium.copy(color = AppColors.TextPrimary)
+                textStyle = AppTypography.BodyMedium.copy(color = MaterialTheme.colorScheme.onSurface)
             )
             androidx.compose.foundation.layout.Box(
                 modifier = Modifier
@@ -373,7 +375,7 @@ fun AppDatePickerField(
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text("Cancel", color = AppColors.TextSecondary)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         ) {

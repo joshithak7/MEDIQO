@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.dashboard
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,7 +89,7 @@ fun MainDashboardScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         AppTopBar(
             title = state.pharmacyName,
@@ -257,8 +259,8 @@ fun MainDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(sale.customerName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                            Text("${sale.invoiceNumber} • ${FormatUtils.formatDate(sale.saleDate)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text(sale.customerName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("${sale.invoiceNumber} • ${FormatUtils.formatDate(sale.saleDate)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text(FormatUtils.formatCurrency(sale.totalAmount), style = AppTypography.TitleMedium.copy(fontWeight = FontWeight.Bold), color = AppColors.DeepPurple)
@@ -279,11 +281,11 @@ fun MainDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(po.supplierName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                            Text("${po.invoiceNumber} • ${FormatUtils.formatDate(po.purchaseDate)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text(po.supplierName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("${po.invoiceNumber} • ${FormatUtils.formatDate(po.purchaseDate)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(FormatUtils.formatCurrency(po.totalAmount), style = AppTypography.TitleSmall, color = AppColors.TextPrimary)
+                            Text(FormatUtils.formatCurrency(po.totalAmount), style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurface)
                             AppSuccessBadge(po.status.label)
                         }
                     }
@@ -303,7 +305,7 @@ fun SalesOverviewScreen(
     val state by viewModel.uiState.collectAsState()
     val summary = state.summary ?: run { AppLoadingScreen(); return }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Sales Overview", subtitle = "Revenue & daily invoice performance", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -318,7 +320,7 @@ fun SalesOverviewScreen(
             }
             item {
                 AppCard {
-                    Text("Daily Revenue Bars", style = AppTypography.TitleLarge, color = AppColors.TextPrimary)
+                    Text("Daily Revenue Bars", style = AppTypography.TitleLarge, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(10.dp))
                     AppBarChart(dataPoints = summary.weeklySalesTrend.map { ChartDataPoint(it.label, it.revenue) })
                 }
@@ -326,7 +328,7 @@ fun SalesOverviewScreen(
             item {
                 AppCard(onClick = { onNavigate(Routes.ANALYTICS_DASHBOARD) }) {
                     Text("Open Full ProfitVision Analytics →", style = AppTypography.TitleMedium, color = AppColors.PrimaryPurple)
-                    Text("View COGS, Gross Profit (Revenue − COGS), margins, and export PDF/CSV reports.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("View COGS, Gross Profit (Revenue − COGS), margins, and export PDF/CSV reports.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -346,7 +348,7 @@ fun InventorySummaryScreen(
     val expCount = state.medicines.count { it.expiredQuantity > 0 }
     val nearCount = state.medicines.count { it.expiryStatus in listOf(ExpiryStatus.NEAR_30, ExpiryStatus.NEAR_60, ExpiryStatus.NEAR_90) }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Inventory Summary", subtitle = "Live batch & stock distribution", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -355,7 +357,7 @@ fun InventorySummaryScreen(
         ) {
             item {
                 AppCard {
-                    Text("Health Breakdown", style = AppTypography.TitleLarge, color = AppColors.TextPrimary)
+                    Text("Health Breakdown", style = AppTypography.TitleLarge, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(12.dp))
                     AppDonutChart(
                         slices = listOf(
@@ -379,8 +381,8 @@ fun InventorySummaryScreen(
                 AppCard(onClick = { onNavigate(Routes.inventoryDetail(item.medicine.id)) }) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(item.medicine.name, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                            Text("${item.medicine.category} • ${item.batches.size} batch(es)", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text(item.medicine.name, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("${item.medicine.category} • ${item.batches.size} batch(es)", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         when {
                             item.isCriticalStock -> AppErrorBadge("${item.saleableQuantity} left")
@@ -402,7 +404,7 @@ fun RecentTransactionsScreen(
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Recent Transactions", subtitle = "${state.allSales.size} recorded sales", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -418,8 +420,8 @@ fun RecentTransactionsScreen(
                     AppCard(onClick = { onNavigate(Routes.billingGenerated(sale.id)) }) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(sale.customerName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                                Text("${sale.invoiceNumber} • ${FormatUtils.formatDate(sale.saleDate)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                                Text(sale.customerName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                                Text("${sale.invoiceNumber} • ${FormatUtils.formatDate(sale.saleDate)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(FormatUtils.formatCurrency(sale.totalAmount), style = AppTypography.TitleMedium.copy(fontWeight = FontWeight.Bold), color = AppColors.DeepPurple)
@@ -441,7 +443,7 @@ fun NotificationsScreen(
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(
             title = "Notifications",
             subtitle = "${state.notifications.count { !it.isRead }} unread",
@@ -494,9 +496,9 @@ fun NotificationsScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(notif.title, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
+                                Text(notif.title, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
                                 Spacer(modifier = Modifier.height(2.dp))
-                                Text(notif.message, style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                                Text(notif.message, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(FormatUtils.formatTimestamp(notif.createdAt), style = AppTypography.LabelSmall, color = AppColors.TextMuted)
                             }

@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.mediqo.BuildConfig
 import com.example.mediqo.domain.model.AppSettings
 import com.example.mediqo.domain.model.PharmacyProfile
+import com.example.mediqo.theme.ThemeMode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -54,6 +55,18 @@ class PreferencesManager @Inject constructor(
         val SESSION_USER_ID = longPreferencesKey("session_user_id")
         val SESSION_EXPIRES_AT = longPreferencesKey("session_expires_at")
         val SESSION_IS_DEMO = booleanPreferencesKey("session_is_demo")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+    }
+
+    val themeModeFlow: Flow<ThemeMode> = context.mediqoDataStore.data.map { prefs ->
+        val raw = prefs[Keys.THEME_MODE] ?: ThemeMode.SYSTEM.name
+        runCatching { ThemeMode.valueOf(raw) }.getOrDefault(ThemeMode.SYSTEM)
+    }
+
+    suspend fun saveThemeMode(mode: ThemeMode) {
+        context.mediqoDataStore.edit { prefs ->
+            prefs[Keys.THEME_MODE] = mode.name
+        }
     }
 
     val settingsFlow: Flow<AppSettings> = context.mediqoDataStore.data.map { prefs ->

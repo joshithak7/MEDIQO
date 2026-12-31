@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.settings
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.mediqo.data.local.prefs.PreferencesManager
 import com.example.mediqo.domain.model.AppSettings
 import com.example.mediqo.domain.model.Pharmacist
 import com.example.mediqo.domain.model.PharmacyProfile
@@ -46,6 +49,8 @@ import com.example.mediqo.domain.model.UserRole
 import com.example.mediqo.domain.repository.AuthRepository
 import com.example.mediqo.domain.repository.SettingsRepository
 import com.example.mediqo.domain.usecase.ValidateAuthInputUseCase
+import com.example.mediqo.presentation.components.ThemePreviewCard
+import com.example.mediqo.theme.ThemeMode
 import com.example.mediqo.navigation.Routes
 import com.example.mediqo.presentation.components.AppCard
 import com.example.mediqo.presentation.components.AppConfirmationDialog
@@ -79,11 +84,22 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val authRepository: AuthRepository,
     private val validator: ValidateAuthInputUseCase,
-    private val okHttpClient: OkHttpClient
+    private val okHttpClient: OkHttpClient,
+    private val preferencesManager: PreferencesManager
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsRepository.settingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
+
+    val themeMode: StateFlow<ThemeMode> = preferencesManager.themeModeFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThemeMode.SYSTEM)
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            preferencesManager.saveThemeMode(mode)
+            _message.value = "Appearance set to ${mode.label}."
+        }
+    }
 
     val profile: StateFlow<PharmacyProfile> = settingsRepository.pharmacyProfileFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PharmacyProfile())
@@ -166,7 +182,7 @@ fun SettingsHubScreen(
     val profile by viewModel.profile.collectAsState()
     var showLogout by remember { mutableStateOf(false) }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Workspace Settings", subtitle = profile.pharmacyName, onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -176,7 +192,7 @@ fun SettingsHubScreen(
             item {
                 AppLavenderCard {
                     Text(profile.pharmacyName, style = AppTypography.HeadlineMedium, color = AppColors.DeepPurple)
-                    Text("DL: ${profile.drugLicenseNo} • Owner: ${profile.ownerName}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("DL: ${profile.drugLicenseNo} • Owner: ${profile.ownerName}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             item { SettingsRowItem("Pharmacy Profile", "Business details, GST & license", Icons.Rounded.Store) { onNavigate(Routes.SETTINGS_PROFILE) } }
@@ -210,8 +226,8 @@ private fun SettingsRowItem(title: String, subtitle: String, icon: ImageVector, 
             Icon(icon, contentDescription = null, tint = AppColors.PrimaryPurple)
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                Text(subtitle, style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                Text(title, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(subtitle, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AppColors.TextMuted)
         }
@@ -233,7 +249,7 @@ fun PharmacyProfileScreen(
     var email by remember(profile) { mutableStateOf(profile.email) }
     var address by remember(profile) { mutableStateOf(profile.address) }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = "Pharmacy Profile", subtitle = "Appears on PDF invoices & reports", onBackClick = onBack)
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(AppDimensions.ScreenPadding), verticalArrangement = Arrangement.spacedBy(AppDimensions.SpaceMD)) {
             if (msg != null) item { AppLavenderCard(onClick = viewModel::clearFeedback) { Text(msg!!, style = AppTypography.BodySmall, color = AppColors.DeepPurple) } }
@@ -269,15 +285,15 @@ fun TeamPermissionsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val members by viewModel.teamMembers.collectAsState()
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Team & Permissions", subtitle = "${members.size} registered account(s)", onBackClick = onBack)
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(AppDimensions.ScreenPadding), verticalArrangement = Arrangement.spacedBy(AppDimensions.SpaceSM)) {
             items(members, key = { it.id }) { m ->
                 AppCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(m.fullName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                            Text("${m.email} • Lic: ${m.licenseNumber}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text(m.fullName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("${m.email} • Lic: ${m.licenseNumber}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.height(4.dp))
                             AppLavenderBadge(m.role.displayName)
                         }
@@ -299,29 +315,51 @@ fun NotificationsSecurityScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val s by viewModel.settings.collectAsState()
+    val themeMode by viewModel.themeMode.collectAsState()
     val msg by viewModel.message.collectAsState()
     val err by viewModel.error.collectAsState()
     var serverUrl by remember(s) { mutableStateOf(s.serverBaseUrl) }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
-        AppTopBar(title = "Notifications & Security", subtitle = "Mode, alerts & API endpoint", onBackClick = onBack)
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
+        AppTopBar(title = "Notifications & Security", subtitle = "Appearance, alerts & API endpoint", onBackClick = onBack)
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(AppDimensions.ScreenPadding), verticalArrangement = Arrangement.spacedBy(AppDimensions.SpaceMD)) {
             if (msg != null) item { AppLavenderCard(onClick = viewModel::clearFeedback) { Text(msg!!, style = AppTypography.BodySmall, color = AppColors.SuccessGreen) } }
             if (err != null) item { AppErrorStateCard(err!!) }
             item {
                 AppCard {
+                    Text("Appearance", style = AppTypography.TitleSmall, color = AppColors.DeepPurple)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("Choose Light, Dark, or Follow System theme", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ThemeMode.entries.forEach { mode ->
+                            ThemePreviewCard(
+                                mode = mode,
+                                selected = themeMode == mode,
+                                onClick = { viewModel.setThemeMode(mode) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+            item {
+                AppCard {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Offline Room Demo Mode", style = AppTypography.TitleSmall, color = AppColors.TextPrimary)
-                            Text("Uses local Room DB & Keystore tokens when Flask is offline", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("Offline Room Demo Mode", style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Uses local Room DB & Keystore tokens when Flask is offline", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(checked = s.offlineDemoMode, onCheckedChange = { v -> viewModel.updateSettings { it.copy(offlineDemoMode = v) } })
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Low-Stock Notifications", style = AppTypography.TitleSmall, color = AppColors.TextPrimary)
-                            Text("Trigger StockPulse alerts automatically", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("Low-Stock Notifications", style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Trigger StockPulse alerts automatically", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(checked = s.lowStockAlertsEnabled, onCheckedChange = { v -> viewModel.updateSettings { it.copy(lowStockAlertsEnabled = v) } })
                     }
@@ -354,7 +392,7 @@ fun ChangePasswordScreen(
     var newPass by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = "Change Password", subtitle = "Salted PBKDF2-HMAC-SHA256 hashing", onBackClick = onBack)
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(AppDimensions.ScreenPadding), verticalArrangement = Arrangement.spacedBy(AppDimensions.SpaceMD)) {
             if (msg != null) item { AppLavenderCard(onClick = viewModel::clearFeedback) { Text(msg!!, style = AppTypography.BodySmall, color = AppColors.SuccessGreen) } }
@@ -376,20 +414,20 @@ fun ChangePasswordScreen(
 
 @Composable
 fun HelpSupportScreen(onBack: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Help & Support", subtitle = "MEDIQO v1.0.0", onBackClick = onBack)
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(AppDimensions.ScreenPadding), verticalArrangement = Arrangement.spacedBy(AppDimensions.SpaceSM)) {
             item {
                 AppLavenderCard {
                     Text("MEDIQO – Smart Pharmacy. Smarter Management.", style = AppTypography.TitleMedium, color = AppColors.DeepPurple)
-                    Text("All 10 modules (50 screens) operate offline-first with Room Database and can connect to the bundled Python Flask + MySQL backend.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("All 10 modules (50 screens) operate offline-first with Room Database and can connect to the bundled Python Flask + MySQL backend.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             item {
                 AppCard {
-                    Text("Quick Guide", style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
+                    Text("Quick Guide", style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text("• Prescription OCR: Always verify ML Kit extractions manually before saving.\n• StockPulse: Never auto-places purchase orders without confirmation.\n• ExpiryShield: Expired batches are excluded from saleable stock and billing.\n• Backend Setup: See backend/README.md for Flask + MySQL mediqo_db setup.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("• Prescription OCR: Always verify ML Kit extractions manually before saving.\n• StockPulse: Never auto-places purchase orders without confirmation.\n• ExpiryShield: Expired batches are excluded from saleable stock and billing.\n• Backend Setup: See backend/README.md for Flask + MySQL mediqo_db setup.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

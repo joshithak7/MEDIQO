@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.inventory
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,7 +84,7 @@ fun InventoryOverviewScreen(
     val chipCats = remember(cats) { listOf("All") + cats }
 
     Scaffold(
-        containerColor = AppColors.Background,
+        containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { onNavigate(Routes.INVENTORY_ADD) },
@@ -152,8 +154,8 @@ fun InventoryOverviewScreen(
                         AppCard(onClick = { onNavigate(Routes.inventoryDetail(item.medicine.id)) }) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(item.medicine.name, style = AppTypography.TitleLarge, color = AppColors.TextPrimary)
-                                    Text("${item.medicine.genericName} • ${item.medicine.manufacturer}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                                    Text(item.medicine.name, style = AppTypography.TitleLarge, color = MaterialTheme.colorScheme.onSurface)
+                                    Text("${item.medicine.genericName} • ${item.medicine.manufacturer}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         AppLavenderBadge(item.medicine.category)
@@ -201,7 +203,7 @@ fun MedicineDetailsScreen(
     val medData = item ?: run { AppLoadingScreen("Loading medicine..."); return }
     val med = medData.medicine
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(
             title = med.name,
             subtitle = med.genericName,
@@ -224,11 +226,11 @@ fun MedicineDetailsScreen(
                 AppLavenderCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {
-                            Text("Saleable Stock", style = AppTypography.LabelSmall, color = AppColors.TextSecondary)
+                            Text("Saleable Stock", style = AppTypography.LabelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("${medData.saleableQuantity} ${med.unit}", style = AppTypography.HeadlineLarge, color = AppColors.DeepPurple)
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Min Threshold", style = AppTypography.LabelSmall, color = AppColors.TextSecondary)
+                            Text("Min Threshold", style = AppTypography.LabelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("${med.minStockThreshold}", style = AppTypography.HeadlineMedium, color = AppColors.PrimaryPurple)
                         }
                     }
@@ -275,8 +277,8 @@ fun MedicineDetailsScreen(
                 AppCard(onClick = { onOpenBatch(batch.id) }) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
-                            Text("Batch ${batch.batchNumber}", style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                            Text("Expiry: ${FormatUtils.formatDate(batch.expiryDate)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("Batch ${batch.batchNumber}", style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Expiry: ${FormatUtils.formatDate(batch.expiryDate)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text("${batch.quantity} units", style = AppTypography.TitleSmall, color = AppColors.DeepPurple)
@@ -314,7 +316,7 @@ fun AddNewMedicineScreen(
         viewModel.events.collect { if (it is InventoryUiEvent.Saved) onSaved() }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = "Add New Medicine", subtitle = "Catalog & initial batch", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -377,7 +379,7 @@ fun EditMedicineStockScreen(
         viewModel.events.collect { if (it is InventoryUiEvent.Saved) onSaved() }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = "Edit Medicine & Stock", subtitle = f.name, onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -436,7 +438,7 @@ fun StockMovementHistoryScreen(
     viewModel: InventoryViewModel = hiltViewModel()
 ) {
     val movements by viewModel.movements.collectAsState()
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Stock Movement History", subtitle = "${movements.size} ledger record(s)", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -450,8 +452,8 @@ fun StockMovementHistoryScreen(
                     AppCard {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(mv.medicineName.ifBlank { "Medicine" }, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                                Text("${mv.movementType.label} • Batch ${mv.batchNumber}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                                Text(mv.medicineName.ifBlank { "Medicine" }, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                                Text("${mv.movementType.label} • Batch ${mv.batchNumber}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text("${mv.notes} • ${FormatUtils.formatTimestamp(mv.createdAt)}", style = AppTypography.LabelSmall, color = AppColors.TextMuted)
                             }
                             if (mv.quantityChange >= 0) {
@@ -470,7 +472,7 @@ fun StockMovementHistoryScreen(
 @Composable
 private fun DetailRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = AppTypography.BodySmall, color = AppColors.TextSecondary)
-        Text(value, style = AppTypography.TitleSmall, color = AppColors.TextPrimary)
+        Text(label, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurface)
     }
 }

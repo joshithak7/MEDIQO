@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.lowstock
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -120,7 +122,7 @@ fun LowStockDashboardScreen(
     val critical = suggestions.filter { it.isCritical }
     val estCost = suggestions.sumOf { it.estimatedOrderCost }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(
             title = "StockPulse",
             subtitle = "Low-stock intelligence & thresholds",
@@ -158,7 +160,7 @@ fun LowStockDashboardScreen(
                 items(suggestions, key = { it.medicineId }) { s ->
                     AppCard(onClick = { onNavigate(Routes.inventoryDetail(s.medicineId)) }) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(s.medicineName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
+                            Text(s.medicineName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
                             if (s.isCritical) AppErrorBadge("Critical") else AppWarningBadge("Low")
                         }
                         Spacer(modifier = Modifier.height(6.dp))
@@ -188,7 +190,7 @@ fun CriticalStockAlertsScreen(
     viewModel: LowStockViewModel = hiltViewModel()
 ) {
     val critical = viewModel.suggestions.collectAsState().value.filter { it.isCritical }
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Critical Stock Alerts", subtitle = "${critical.size} urgent shortage(s)", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -201,7 +203,7 @@ fun CriticalStockAlertsScreen(
                 items(critical, key = { it.medicineId }) { item ->
                     AppCard(containerColor = AppColors.ErrorRedBg, borderColor = AppColors.ErrorRed.copy(alpha = 0.35f)) {
                         Text(item.medicineName, style = AppTypography.TitleLarge, color = AppColors.ErrorRed)
-                        Text("${item.currentQuantity} left vs ${item.minThreshold} minimum • Supplier: ${item.preferredSupplierName}", style = AppTypography.BodySmall, color = AppColors.TextPrimary)
+                        Text("${item.currentQuantity} left vs ${item.minThreshold} minimum • Supplier: ${item.preferredSupplierName}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(modifier = Modifier.height(8.dp))
                         AppLavenderButton("Prepare Purchase Order", onClick = onCreatePurchase)
                     }
@@ -220,7 +222,7 @@ fun StockThresholdSettingsScreen(
     val medicines by viewModel.medicines.collectAsState()
     val msg by viewModel.message.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = "Stock Threshold Settings", subtitle = "Customize minimum stock levels", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -233,8 +235,8 @@ fun StockThresholdSettingsScreen(
             items(medicines, key = { it.medicine.id }) { m ->
                 var thresholdText by remember(m.medicine.minStockThreshold) { mutableStateOf(m.medicine.minStockThreshold.toString()) }
                 AppCard {
-                    Text(m.medicine.name, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                    Text("Current saleable: ${m.saleableQuantity} • ${m.medicine.category}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text(m.medicine.name, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Current saleable: ${m.saleableQuantity} • ${m.medicine.category}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         AppTextField(thresholdText, { thresholdText = it }, "Min Threshold", keyboardType = KeyboardType.Number, modifier = Modifier.weight(1f))
@@ -258,7 +260,7 @@ fun ReorderSuggestionsScreen(
     val suggestions by viewModel.suggestions.collectAsState()
     var confirmItem by remember { mutableStateOf<ReorderSuggestion?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Reorder Suggestions", subtitle = "Manual confirmation required", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -268,7 +270,7 @@ fun ReorderSuggestionsScreen(
             item {
                 AppLavenderCard {
                     Text("Safety Policy", style = AppTypography.TitleSmall, color = AppColors.DeepPurple)
-                    Text("StockPulse never places purchase orders automatically. Confirm below to draft a PO in MediPurchase.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("StockPulse never places purchase orders automatically. Confirm below to draft a PO in MediPurchase.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (suggestions.isEmpty()) {
@@ -281,8 +283,8 @@ fun ReorderSuggestionsScreen(
                             if (s.isCritical) AppErrorBadge("Critical") else AppWarningBadge("Reorder")
                         }
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text("On hand: ${s.currentQuantity} | Min: ${s.minThreshold} | Suggested Qty: ${s.suggestedOrderQuantity}", style = AppTypography.BodySmall, color = AppColors.TextPrimary)
-                        Text("Preferred Supplier: ${s.preferredSupplierName} • Est. ${FormatUtils.formatCurrency(s.estimatedOrderCost)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                        Text("On hand: ${s.currentQuantity} | Min: ${s.minThreshold} | Suggested Qty: ${s.suggestedOrderQuantity}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Preferred Supplier: ${s.preferredSupplierName} • Est. ${FormatUtils.formatCurrency(s.estimatedOrderCost)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(8.dp))
                         AppLavenderButton("Draft Purchase Order", onClick = { confirmItem = s })
                     }
@@ -312,7 +314,7 @@ fun AlertHistoryScreen(
     viewModel: LowStockViewModel = hiltViewModel()
 ) {
     val alerts by viewModel.alerts.collectAsState()
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Alert History", subtitle = "${alerts.size} recorded alerts", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -325,7 +327,7 @@ fun AlertHistoryScreen(
                 items(alerts, key = { it.id }) { alert ->
                     AppCard {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(alert.medicineName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary, modifier = Modifier.weight(1f))
+                            Text(alert.medicineName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                             when {
                                 alert.isResolved -> AppSuccessBadge("Resolved")
                                 alert.severity == AlertSeverity.CRITICAL || alert.severity == AlertSeverity.EXPIRY_URGENT -> AppErrorBadge(alert.severity.label)
@@ -333,7 +335,7 @@ fun AlertHistoryScreen(
                             }
                         }
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(alert.message, style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                        Text(alert.message, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(FormatUtils.formatTimestamp(alert.createdAt), style = AppTypography.LabelSmall, color = AppColors.TextMuted)
                         if (!alert.isResolved) {
                             Spacer(modifier = Modifier.height(8.dp))

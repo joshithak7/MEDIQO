@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.components
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -50,14 +52,14 @@ fun AppConfirmationDialog(
             Text(
                 text = title,
                 style = AppTypography.HeadlineMedium,
-                color = AppColors.TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
             Text(
                 text = message,
                 style = AppTypography.BodyMedium,
-                color = AppColors.TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
         confirmButton = {
@@ -74,7 +76,7 @@ fun AppConfirmationDialog(
                 Text(
                     text = dismissText,
                     style = AppTypography.LabelLarge,
-                    color = AppColors.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -104,14 +106,14 @@ fun AppSuccessDialog(
             Text(
                 text = title,
                 style = AppTypography.HeadlineMedium,
-                color = AppColors.TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
             Text(
                 text = message,
                 style = AppTypography.BodyMedium,
-                color = AppColors.TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
         confirmButton = {

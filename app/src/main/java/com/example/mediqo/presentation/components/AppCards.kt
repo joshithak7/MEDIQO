@@ -1,8 +1,14 @@
 package com.example.mediqo.presentation.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,12 +28,17 @@ import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -38,33 +49,54 @@ import androidx.compose.ui.unit.dp
 import com.example.mediqo.theme.AppColors
 import com.example.mediqo.theme.AppDimensions
 import com.example.mediqo.theme.AppTypography
+import com.example.mediqo.theme.LocalGlassTokens
 
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
-    containerColor: Color = AppColors.Surface,
-    borderColor: Color? = AppColors.Border.copy(alpha = 0.7f),
+    containerColor: Color = LocalGlassTokens.current.surface,
+    borderColor: Color? = LocalGlassTokens.current.border,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val glass = LocalGlassTokens.current
+    val shape = RoundedCornerShape(AppDimensions.RadiusLG)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && onClick != null) 0.985f else 1f,
+        animationSpec = tween(120, easing = FastOutSlowInEasing),
+        label = "appCardScale"
+    )
     val cardModifier = if (onClick != null) {
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(AppDimensions.RadiusLG))
-            .clickable(onClick = onClick)
+            .scale(scale)
+            .clip(shape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            )
     } else {
         modifier.fillMaxWidth()
     }
     Card(
         modifier = cardModifier,
-        shape = RoundedCornerShape(AppDimensions.RadiusLG),
+        shape = shape,
         colors = CardDefaults.cardColors(containerColor = containerColor),
         border = borderColor?.let { BorderStroke(AppDimensions.BorderThin, it) },
-        elevation = CardDefaults.cardElevation(defaultElevation = AppDimensions.ElevationXS)
+        elevation = CardDefaults.cardElevation(defaultElevation = AppDimensions.ElevationSM)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(glass.innerHighlight, Color.Transparent),
+                        endY = 72f
+                    )
+                )
                 .padding(AppDimensions.CardPadding),
             content = content
         )
@@ -77,10 +109,18 @@ fun AppGradientHeroCard(
     brush: Brush = AppColors.PurpleHeroGradient,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val shape = RoundedCornerShape(AppDimensions.RadiusXL)
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(AppDimensions.RadiusXL),
-        shadowElevation = AppDimensions.ElevationMD,
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 10.dp,
+                shape = shape,
+                ambientColor = AppColors.PrimaryPurple.copy(alpha = 0.3f),
+                spotColor = AppColors.PrimaryPurple.copy(alpha = 0.3f)
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.2f), shape),
+        shape = shape,
         color = Color.Transparent
     ) {
         Column(
@@ -99,10 +139,11 @@ fun AppLavenderCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val glass = LocalGlassTokens.current
     AppCard(
         modifier = modifier,
-        containerColor = AppColors.SoftLavender,
-        borderColor = AppColors.LavenderBorder,
+        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (glass.isDark) 0.72f else 0.85f),
+        borderColor = glass.border,
         onClick = onClick,
         content = content
     )
@@ -119,6 +160,7 @@ fun AppKpiCard(
     accentBg: Color = AppColors.LightLavender,
     onClick: (() -> Unit)? = null
 ) {
+    val glass = LocalGlassTokens.current
     AppCard(
         modifier = modifier,
         onClick = onClick
@@ -132,7 +174,7 @@ fun AppKpiCard(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(AppDimensions.RadiusMD))
-                    .background(accentBg),
+                    .background(if (glass.isDark) accentColor.copy(alpha = 0.2f) else accentBg),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -156,7 +198,7 @@ fun AppKpiCard(
         Text(
             text = value,
             style = AppTypography.HeadlineMedium.copy(fontWeight = FontWeight.Bold),
-            color = AppColors.TextPrimary,
+            color = glass.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -164,7 +206,7 @@ fun AppKpiCard(
         Text(
             text = title,
             style = AppTypography.BodySmall,
-            color = AppColors.TextSecondary,
+            color = glass.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -178,6 +220,7 @@ fun AppSectionHeader(
     actionText: String? = null,
     onActionClick: (() -> Unit)? = null
 ) {
+    val glass = LocalGlassTokens.current
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -186,13 +229,13 @@ fun AppSectionHeader(
         Text(
             text = title,
             style = AppTypography.TitleLarge,
-            color = AppColors.TextPrimary
+            color = glass.textPrimary
         )
         if (actionText != null && onActionClick != null) {
             Text(
                 text = actionText,
                 style = AppTypography.LabelLarge,
-                color = AppColors.PrimaryPurple,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .clip(RoundedCornerShape(AppDimensions.RadiusSM))
                     .clickable(onClick = onActionClick)
@@ -211,9 +254,10 @@ fun AppEmptyStateCard(
     actionLabel: String? = null,
     onActionClick: (() -> Unit)? = null
 ) {
+    val glass = LocalGlassTokens.current
     AppCard(
         modifier = modifier,
-        containerColor = AppColors.Surface
+        containerColor = glass.surface
     ) {
         Column(
             modifier = Modifier
@@ -225,13 +269,13 @@ fun AppEmptyStateCard(
                 modifier = Modifier
                     .size(56.dp)
                     .clip(CircleShape)
-                    .background(AppColors.LightLavender),
+                    .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = AppColors.PrimaryPurple,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(AppDimensions.IconLG)
                 )
             }
@@ -239,14 +283,14 @@ fun AppEmptyStateCard(
             Text(
                 text = title,
                 style = AppTypography.TitleLarge,
-                color = AppColors.TextPrimary,
+                color = glass.textPrimary,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(AppDimensions.SpaceXXS))
             Text(
                 text = message,
                 style = AppTypography.BodyMedium,
-                color = AppColors.TextSecondary,
+                color = glass.textSecondary,
                 textAlign = TextAlign.Center
             )
             if (actionLabel != null && onActionClick != null) {
@@ -263,9 +307,10 @@ fun AppErrorStateCard(
     modifier: Modifier = Modifier,
     onRetry: (() -> Unit)? = null
 ) {
+    val glass = LocalGlassTokens.current
     AppCard(
         modifier = modifier,
-        containerColor = AppColors.ErrorRedBg,
+        containerColor = if (glass.isDark) AppColors.ErrorRedDarkBg else AppColors.ErrorRedBg,
         borderColor = AppColors.ErrorRed.copy(alpha = 0.4f)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

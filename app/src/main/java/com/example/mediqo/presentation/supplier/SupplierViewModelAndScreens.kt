@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.supplier
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -199,7 +201,7 @@ fun SupplierDirectoryScreen(
     val query by viewModel.search.collectAsState()
 
     Scaffold(
-        containerColor = AppColors.Background,
+        containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { onNavigate(Routes.SUPPLIER_ADD) },
@@ -225,8 +227,8 @@ fun SupplierDirectoryScreen(
                         AppCard(onClick = { onNavigate(Routes.supplierProfile(s.id)) }) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(s.businessName, style = AppTypography.TitleLarge, color = AppColors.TextPrimary)
-                                    Text("${s.supplierCode} • ${s.contactPerson}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                                    Text(s.businessName, style = AppTypography.TitleLarge, color = MaterialTheme.colorScheme.onSurface)
+                                    Text("${s.supplierCode} • ${s.contactPerson}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("${s.city}, ${s.state} • Lead ${s.leadTimeDays}d", style = AppTypography.LabelSmall, color = AppColors.TextMuted)
                                 }
                                 if (s.isActive) AppSuccessBadge("Active") else AppErrorBadge("Inactive")
@@ -257,7 +259,7 @@ fun SupplierProfileScreen(
         viewModel.events.collect { if (it is SupplierUiEvent.Deleted) onBack() }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(
             title = supplier.businessName,
             subtitle = supplier.supplierCode,
@@ -277,7 +279,7 @@ fun SupplierProfileScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
                             Text(supplier.contactPerson, style = AppTypography.HeadlineMedium, color = AppColors.DeepPurple)
-                            Text("${supplier.city}, ${supplier.state}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("${supplier.city}, ${supplier.state}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (supplier.isActive) AppSuccessBadge("Active") else AppErrorBadge("Inactive")
                     }
@@ -348,7 +350,7 @@ private fun SupplierFormContent(
     viewModel: SupplierViewModel
 ) {
     val f by viewModel.form.collectAsState()
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = title, subtitle = "SupplierConnect", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -379,7 +381,7 @@ private fun SupplierFormContent(
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Active Supplier", style = AppTypography.TitleSmall, color = AppColors.TextPrimary)
+                        Text("Active Supplier", style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurface)
                         Switch(checked = f.isActive, onCheckedChange = { v -> viewModel.updateForm { it.copy(isActive = v) } }, colors = SwitchDefaults.colors(checkedThumbColor = AppColors.Surface, checkedTrackColor = AppColors.SuccessGreen))
                     }
                 }
@@ -402,7 +404,7 @@ fun SupplierPurchaseHistoryScreen(
     val supplier = viewModel.observeSupplier(supplierId).collectAsState(initial = null).value
     val purchases by viewModel.observePurchases(supplierId).collectAsState(initial = emptyList())
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Purchase History", subtitle = supplier?.businessName ?: "Supplier", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -417,10 +419,10 @@ fun SupplierPurchaseHistoryScreen(
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column {
                                 Text(po.invoiceNumber, style = AppTypography.TitleMedium, color = AppColors.DeepPurple)
-                                Text(FormatUtils.formatDate(po.purchaseDate), style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                                Text(FormatUtils.formatDate(po.purchaseDate), style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(FormatUtils.formatCurrency(po.totalAmount), style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
+                                Text(FormatUtils.formatCurrency(po.totalAmount), style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
                                 AppSuccessBadge(po.status.label)
                             }
                         }
@@ -434,7 +436,7 @@ fun SupplierPurchaseHistoryScreen(
 @Composable
 private fun SupplierInfoRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = AppTypography.BodySmall, color = AppColors.TextSecondary)
-        Text(value.ifBlank { "—" }, style = AppTypography.TitleSmall, color = AppColors.TextPrimary)
+        Text(label, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value.ifBlank { "—" }, style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurface)
     }
 }

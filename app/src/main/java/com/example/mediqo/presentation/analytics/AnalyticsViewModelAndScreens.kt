@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.analytics
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -92,7 +94,7 @@ fun AnalyticsDashboardScreen(
     val data = viewModel.summary.collectAsState().value ?: run { AppLoadingScreen("Calculating analytics..."); return }
     val p = data.profitBreakdown
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "ProfitVision", subtitle = "Revenue, COGS & gross profit analytics", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -164,7 +166,7 @@ fun SalesComparisonScreen(
         else -> data.dailySeries
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Sales Comparison", subtitle = "Daily, weekly & monthly trends", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -188,14 +190,14 @@ fun SalesComparisonScreen(
             }
             item {
                 AppCard {
-                    Text("$period Revenue Trend", style = AppTypography.TitleLarge, color = AppColors.TextPrimary)
+                    Text("$period Revenue Trend", style = AppTypography.TitleLarge, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(10.dp))
                     AppLineChart(series.map { ChartDataPoint(it.label, it.revenue) })
                 }
             }
             item {
                 AppCard {
-                    Text("$period Gross Profit Bars", style = AppTypography.TitleLarge, color = AppColors.TextPrimary)
+                    Text("$period Gross Profit Bars", style = AppTypography.TitleLarge, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(10.dp))
                     AppBarChart(series.map { ChartDataPoint(it.label, (it.revenue - it.cogs).coerceAtLeast(0.0), AppColors.SuccessGreen) })
                 }
@@ -213,7 +215,7 @@ fun MedicineSalesAnalysisScreen(
     val data = viewModel.summary.collectAsState().value ?: run { AppLoadingScreen(); return }
     val maxRev = data.topMedicines.maxOfOrNull { it.revenue }?.coerceAtLeast(1.0) ?: 1.0
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Medicine Sales Analysis", subtitle = "Top-selling items & margins", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -224,8 +226,8 @@ fun MedicineSalesAnalysisScreen(
                 AppCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(m.medicineName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                            Text("${m.category} • ${m.unitsSold} units sold", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text(m.medicineName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("${m.category} • ${m.unitsSold} units sold", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         AppSuccessBadge("GP ${FormatUtils.formatCompactCurrency(m.grossProfit)}")
                     }
@@ -251,7 +253,7 @@ fun CogsProfitBreakdownScreen(
     val data = viewModel.summary.collectAsState().value ?: run { AppLoadingScreen(); return }
     val p = data.profitBreakdown
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "COGS & Gross Profit", subtitle = "Gross Profit = Revenue − COGS", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -264,13 +266,13 @@ fun CogsProfitBreakdownScreen(
                     ProfitLine("Cost of Goods Sold (COGS)", FormatUtils.formatCurrency(p.totalCogs), AppColors.WarningOrange)
                     ProfitLine("Gross Profit (Revenue − COGS)", FormatUtils.formatCurrency(p.grossProfit), AppColors.SuccessGreen)
                     ProfitLine("Gross Profit Margin", FormatUtils.formatPercent(p.grossMarginPercent), AppColors.PrimaryPurple)
-                    ProfitLine("Invoice Count", p.invoiceCount.toString(), AppColors.TextPrimary)
-                    ProfitLine("Average Invoice Value", FormatUtils.formatCurrency(p.averageInvoiceValue), AppColors.TextPrimary)
+                    ProfitLine("Invoice Count", p.invoiceCount.toString(), MaterialTheme.colorScheme.onSurface)
+                    ProfitLine("Average Invoice Value", FormatUtils.formatCurrency(p.averageInvoiceValue), MaterialTheme.colorScheme.onSurface)
                 }
             }
             item {
                 AppCard {
-                    Text("Inventory & Expiry Exposure", style = AppTypography.TitleLarge, color = AppColors.TextPrimary)
+                    Text("Inventory & Expiry Exposure", style = AppTypography.TitleLarge, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(8.dp))
                     ProfitLine("Saleable Inventory Valuation", FormatUtils.formatCurrency(p.inventoryValuation), AppColors.SuccessGreen)
                     ProfitLine("Expired Stock Value (At Risk)", FormatUtils.formatCurrency(p.expiredStockValue), AppColors.ErrorRed)
@@ -302,7 +304,7 @@ fun ExportReportsScreen(
     val profile by viewModel.profile.collectAsState()
     var status by remember { mutableStateOf<String?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Export Reports", subtitle = "PDF, CSV & Excel-compatible exports", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -312,7 +314,7 @@ fun ExportReportsScreen(
             item {
                 AppLavenderCard {
                     Text("Real Database Reports", style = AppTypography.TitleMedium, color = AppColors.DeepPurple)
-                    Text("Exports include revenue, COGS, gross profit, margins, inventory valuation, expiry loss, and top medicines.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("Exports include revenue, COGS, gross profit, margins, inventory valuation, expiry loss, and top medicines.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (status != null) {
@@ -378,8 +380,8 @@ private fun ExportFormatCard(
     AppCard {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                Text(subtitle, style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                Text(title, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(subtitle, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
@@ -390,7 +392,7 @@ private fun ExportFormatCard(
 @Composable
 private fun ProfitLine(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = AppTypography.BodyMedium, color = AppColors.TextSecondary)
+        Text(label, style = AppTypography.BodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = AppTypography.TitleMedium.copy(fontWeight = FontWeight.Bold), color = valueColor)
     }
 }

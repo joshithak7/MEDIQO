@@ -1,6 +1,8 @@
 package com.example.mediqo.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -24,6 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,9 +35,10 @@ import androidx.compose.ui.unit.dp
 import com.example.mediqo.theme.AppColors
 import com.example.mediqo.theme.AppDimensions
 import com.example.mediqo.theme.AppTypography
+import com.example.mediqo.theme.LocalGlassTokens
 
 /**
- * Branded MEDIQO purple header bar with edge-to-edge status bar inset handling.
+ * Branded MEDIQO Liquid Glass header bar with reflective edge border and status-bar insets.
  */
 @Composable
 fun AppTopBar(
@@ -44,46 +49,70 @@ fun AppTopBar(
     purpleStyle: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    val bgModifier = if (purpleStyle) {
-        Modifier.background(AppColors.PurpleHeroGradient)
+    val glass = LocalGlassTokens.current
+    val headerShape = if (purpleStyle) {
+        RoundedCornerShape(bottomStart = AppDimensions.RadiusXXL, bottomEnd = AppDimensions.RadiusXXL)
     } else {
-        Modifier.background(AppColors.Surface)
+        RoundedCornerShape(0.dp)
     }
-    val contentColor = if (purpleStyle) AppColors.TextOnPurple else AppColors.TextPrimary
-    val subtitleColor = if (purpleStyle) AppColors.LightLavender else AppColors.TextSecondary
+    val bgBrush = if (purpleStyle) {
+        AppColors.PurpleHeroGradient
+    } else {
+        Brush.verticalGradient(listOf(glass.navSurface, glass.surface))
+    }
+    val contentColor = if (purpleStyle) Color.White else glass.textPrimary
+    val subtitleColor = if (purpleStyle) AppColors.LightLavender else glass.textSecondary
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = if (purpleStyle) 10.dp else 4.dp,
+                shape = headerShape,
+                ambientColor = AppColors.PrimaryPurple.copy(alpha = 0.25f),
+                spotColor = AppColors.PrimaryPurple.copy(alpha = 0.25f)
+            ),
         color = Color.Transparent,
-        shadowElevation = if (purpleStyle) AppDimensions.ElevationSM else AppDimensions.ElevationXS,
-        shape = if (purpleStyle) {
-            RoundedCornerShape(bottomStart = AppDimensions.RadiusXL, bottomEnd = AppDimensions.RadiusXL)
-        } else {
-            RoundedCornerShape(0.dp)
-        }
+        shape = headerShape
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(bgModifier)
+                .background(bgBrush)
+                .border(
+                    width = if (purpleStyle) 1.dp else 0.5.dp,
+                    color = if (purpleStyle) Color.White.copy(alpha = 0.18f) else glass.border,
+                    shape = headerShape
+                )
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(horizontal = AppDimensions.SpaceSM, vertical = AppDimensions.SpaceSM),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (onBackClick != null) {
-                IconButton(
-                    onClick = onBackClick,
+                Box(
                     modifier = Modifier
-                        .size(AppDimensions.MinTouchTarget)
+                        .size(42.dp)
                         .clip(CircleShape)
+                        .background(
+                            if (purpleStyle) Color.White.copy(alpha = 0.16f) else glass.surface
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = if (purpleStyle) Color.White.copy(alpha = 0.28f) else glass.border,
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Navigate back",
-                        tint = contentColor
-                    )
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Navigate back",
+                            tint = contentColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(10.dp))
             } else {
                 Spacer(modifier = Modifier.width(AppDimensions.SpaceXS))
             }

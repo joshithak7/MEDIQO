@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.components
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -42,7 +44,7 @@ fun AppLoadingScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(AppColors.Background),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -60,7 +62,7 @@ fun AppLoadingScreen(
             Text(
                 text = message,
                 style = AppTypography.BodyMedium,
-                color = AppColors.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         }

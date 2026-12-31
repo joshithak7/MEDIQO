@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.prescription
 
+import androidx.compose.material3.MaterialTheme
+
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -121,7 +123,7 @@ fun PrescriptionCameraScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(
             title = "MediScan AI",
             subtitle = "CameraX Prescription Scanner",
@@ -216,7 +218,7 @@ fun PrescriptionCameraScreen(
                             Spacer(modifier = Modifier.height(8.dp))
                             Text("Camera Permission Needed", style = AppTypography.TitleLarge, color = AppColors.DeepPurple)
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text("Allow camera access to scan prescriptions directly, or upload JPG/PNG/PDF files.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("Allow camera access to scan prescriptions directly, or upload JPG/PNG/PDF files.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.height(14.dp))
                             AppPrimaryButton(text = "Enable Camera", onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) })
                         }
@@ -264,8 +266,8 @@ fun PrescriptionCameraScreen(
                 AppCard(onClick = { onNavigate(Routes.rxReview(rx.id)) }) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(rx.patientName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                            Text("${rx.prescriptionCode} • ${rx.extractedItems.size} medicine(s)", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text(rx.patientName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("${rx.prescriptionCode} • ${rx.extractedItems.size} medicine(s)", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         when (rx.status) {
                             PrescriptionStatus.VERIFIED -> AppSuccessBadge("Verified")
@@ -304,7 +306,7 @@ fun UploadPrescriptionScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = "Upload Prescription", subtitle = "JPG, PNG, or PDF supported", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -333,8 +335,8 @@ fun UploadPrescriptionScreen(
                         ) {
                             Icon(Icons.Rounded.Description, contentDescription = null, tint = AppColors.PrimaryPurple, modifier = Modifier.size(52.dp))
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text("Select JPG, PNG, or PDF", style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                            Text("Files are processed locally on-device with ML Kit OCR.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("Select JPG, PNG, or PDF", style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Files are processed locally on-device with ML Kit OCR.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Spacer(modifier = Modifier.height(12.dp))
@@ -354,8 +356,8 @@ fun UploadPrescriptionScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Grayscale Contrast Preprocessing", style = AppTypography.TitleSmall, color = AppColors.TextPrimary)
-                            Text("Improves OCR clarity on dim scans", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("Grayscale Contrast Preprocessing", style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Improves OCR clarity on dim scans", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(
                             checked = state.preprocessEnabled,
@@ -400,7 +402,7 @@ fun OcrProcessingScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "OCR Processing", subtitle = "Extracting structured draft", onBackClick = onBack)
         Box(
             modifier = Modifier.fillMaxSize().padding(AppDimensions.SpaceXL),
@@ -439,7 +441,7 @@ fun ExtractedPrescriptionReviewScreen(
     }
 
     val rx = state.activePrescription
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(
             title = "Review OCR Extraction",
             subtitle = rx?.prescriptionCode ?: "Loading...",
@@ -453,13 +455,13 @@ fun ExtractedPrescriptionReviewScreen(
             item {
                 AppLavenderCard {
                     Text("Mandatory Verification Required", style = AppTypography.TitleSmall, color = AppColors.DeepPurple)
-                    Text("Compare every medicine name, dosage, frequency, and duration against the original document before approving.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("Compare every medicine name, dosage, frequency, and duration against the original document before approving.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (rx != null && rx.fileUri.isNotBlank()) {
                 item {
                     AppCard {
-                        Text("Original Prescription", style = AppTypography.TitleSmall, color = AppColors.TextSecondary)
+                        Text("Original Prescription", style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(6.dp))
                         AsyncImage(
                             model = rx.fileUri,
@@ -524,9 +526,9 @@ fun ExtractedPrescriptionReviewScreen(
             if (rx != null && rx.rawOcrText.isNotBlank()) {
                 item {
                     AppCard {
-                        Text("Raw OCR Text Output", style = AppTypography.TitleSmall, color = AppColors.TextSecondary)
+                        Text("Raw OCR Text Output", style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(rx.rawOcrText, style = AppTypography.BodySmall, color = AppColors.TextPrimary)
+                        Text(rx.rawOcrText, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
@@ -565,7 +567,7 @@ fun PharmacistVerificationScreen(
     var checkSafety by remember { mutableStateOf(false) }
     val allChecked = checkOriginal && checkDosage && checkSafety
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = "Pharmacist Verification", subtitle = "Final approval gate", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -575,19 +577,19 @@ fun PharmacistVerificationScreen(
             item {
                 AppCard {
                     Text(state.patientName.ifBlank { "Patient" }, style = AppTypography.HeadlineMedium, color = AppColors.DeepPurple)
-                    Text("Doctor: ${state.doctorName}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("Doctor: ${state.doctorName}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(10.dp))
                     state.editableItems.filter { it.name.isNotBlank() }.forEach { med ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(med.name, style = AppTypography.BodyMedium.copy(fontWeight = FontWeight.Medium), color = AppColors.TextPrimary)
-                            Text("${med.dosage} • ${med.frequency}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text(med.name, style = AppTypography.BodyMedium.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.onSurface)
+                            Text("${med.dosage} • ${med.frequency}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
             item {
                 AppCard {
-                    Text("Verification Checklist", style = AppTypography.TitleLarge, color = AppColors.TextPrimary)
+                    Text("Verification Checklist", style = AppTypography.TitleLarge, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(6.dp))
                     CheckRow("I matched every item against the original prescription.", checkOriginal) { checkOriginal = it }
                     CheckRow("Dosage strength, frequency, and duration are accurate.", checkDosage) { checkDosage = it }
@@ -627,6 +629,6 @@ private fun CheckRow(label: String, checked: Boolean, onToggle: (Boolean) -> Uni
             onCheckedChange = onToggle,
             colors = CheckboxDefaults.colors(checkedColor = AppColors.SuccessGreen)
         )
-        Text(label, style = AppTypography.BodySmall, color = AppColors.TextPrimary, modifier = Modifier.weight(1f))
+        Text(label, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
     }
 }

@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.expiry
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -155,7 +157,7 @@ fun ExpiryDashboardScreen(
     val near90 = batches.filter { it.second == ExpiryStatus.NEAR_90 && it.first.quantity > 0 }
     val safe = batches.filter { it.second == ExpiryStatus.SAFE && it.first.quantity > 0 }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(
             title = "ExpiryShield",
             subtitle = "System-date batch expiry monitoring",
@@ -195,7 +197,7 @@ fun ExpiryDashboardScreen(
             }
             item {
                 AppCard {
-                    Text("Batch Expiry Health", style = AppTypography.TitleLarge, color = AppColors.TextPrimary)
+                    Text("Batch Expiry Health", style = AppTypography.TitleLarge, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(10.dp))
                     AppDonutChart(
                         slices = listOf(
@@ -233,7 +235,7 @@ fun ExpiredBatchesScreen(
     val expired = batches.filter { it.second == ExpiryStatus.EXPIRED }
     val expiredVal = expired.sumOf { it.first.quantity * it.first.purchasePrice }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Expired Batches", subtitle = "Separated from saleable inventory", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -244,7 +246,7 @@ fun ExpiredBatchesScreen(
                 AppCard(containerColor = AppColors.ErrorRedBg, borderColor = AppColors.ErrorRed.copy(alpha = 0.35f)) {
                     Text("Total Expired Stock Value", style = AppTypography.LabelSmall, color = AppColors.ErrorRed)
                     Text(FormatUtils.formatCurrency(expiredVal), style = AppTypography.HeadlineLarge, color = AppColors.ErrorRed)
-                    Text("${expired.size} batch(es) blocked from billing.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("${expired.size} batch(es) blocked from billing.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (expired.isEmpty()) {
@@ -268,7 +270,7 @@ fun UpcomingExpiryAlertsScreen(
     var selectedDays by remember { mutableIntStateOf(30) }
     val upcoming by viewModel.upcomingWithin(selectedDays).collectAsState(initial = emptyList())
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Upcoming Expiry Alerts", subtitle = "30 / 60 / 90-day tracker", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -297,8 +299,8 @@ fun UpcomingExpiryAlertsScreen(
                     AppCard(onClick = { onOpenBatch(batch.id) }) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(batch.medicineName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                                Text("Batch ${batch.batchNumber} • ${batch.quantity} units", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                                Text(batch.medicineName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                                Text("Batch ${batch.batchNumber} • ${batch.quantity} units", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text("Expires: ${FormatUtils.formatDate(batch.expiryDate)}", style = AppTypography.LabelSmall, color = AppColors.TextMuted)
                             }
                             if (daysLeft <= 30) AppWarningBadge("$daysLeft d left") else AppSuccessBadge("$daysLeft d left")
@@ -323,7 +325,7 @@ fun BatchDetailsScreen(
     val status = viewModel.expiryUseCase.classify(batch.expiryDate)
     val days = viewModel.expiryUseCase.daysUntilExpiry(batch.expiryDate)
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Batch ${batch.batchNumber}", subtitle = batch.medicineName, onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -380,7 +382,7 @@ fun ExpiryReminderSettingsScreen(
     var d90 by remember(settings) { mutableStateOf(settings.expiryAlertDays90) }
     var daily by remember(settings) { mutableStateOf(settings.dailyReminderEnabled) }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Expiry Reminder Settings", subtitle = "Configure WorkManager alert windows", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -410,8 +412,8 @@ private fun BatchExpiryCard(batch: MedicineBatch, status: ExpiryStatus, onClick:
     AppCard(onClick = onClick) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(batch.medicineName, style = AppTypography.TitleMedium.copy(fontWeight = FontWeight.SemiBold), color = AppColors.TextPrimary)
-                Text("Batch ${batch.batchNumber} • ${batch.quantity} units", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                Text(batch.medicineName, style = AppTypography.TitleMedium.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
+                Text("Batch ${batch.batchNumber} • ${batch.quantity} units", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Exp: ${FormatUtils.formatDate(batch.expiryDate)}", style = AppTypography.LabelSmall, color = AppColors.TextMuted)
             }
             when (status) {
@@ -426,8 +428,8 @@ private fun BatchExpiryCard(batch: MedicineBatch, status: ExpiryStatus, onClick:
 @Composable
 private fun InfoLine(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = AppTypography.BodySmall, color = AppColors.TextSecondary)
-        Text(value, style = AppTypography.TitleSmall, color = AppColors.TextPrimary)
+        Text(label, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -435,8 +437,8 @@ private fun InfoLine(label: String, value: String) {
 private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = AppTypography.TitleSmall, color = AppColors.TextPrimary)
-            Text(subtitle, style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+            Text(title, style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(subtitle, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = onChange, colors = SwitchDefaults.colors(checkedThumbColor = AppColors.Surface, checkedTrackColor = AppColors.PrimaryPurple))
     }

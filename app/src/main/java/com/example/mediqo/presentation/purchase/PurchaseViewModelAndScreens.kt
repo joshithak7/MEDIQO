@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.purchase
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -192,7 +194,7 @@ fun PurchaseDashboardScreen(
     val totalSpend = purchases.filter { it.status == PurchaseStatus.CONFIRMED }.sumOf { it.totalAmount }
     val drafts = purchases.count { it.status == PurchaseStatus.DRAFT }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(
             title = "MediPurchase",
             subtitle = "Procurement & transactional stock receipts",
@@ -248,7 +250,7 @@ fun NewPurchaseEntryScreen(
         viewModel.createdPurchaseId.collect { id -> onCreatedInvoice(id) }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = "New Purchase Entry", subtitle = "Inventory updates only on confirmation", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -291,8 +293,8 @@ fun NewPurchaseEntryScreen(
                     AppCard {
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(item.medicineName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                                Text("Batch ${item.batchNumber} • Exp ${item.expiryDate}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                                Text(item.medicineName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                                Text("Batch ${item.batchNumber} • Exp ${item.expiryDate}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text("${item.quantity} × ${FormatUtils.formatCurrency(item.unitCost)} = ${FormatUtils.formatCurrency(item.lineTotal)}", style = AppTypography.LabelMedium, color = AppColors.DeepPurple)
                             }
                             IconButton(onClick = { viewModel.removeItem(idx) }) {
@@ -338,7 +340,7 @@ fun AddPurchaseItemsScreen(
     var sellPrice by remember { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = "Add Medicine & Batch", subtitle = "Include expiry date & pricing", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -414,7 +416,7 @@ fun PurchaseInvoiceScreen(
     val inv = viewModel.invoice.collectAsState().value ?: run { AppLoadingScreen("Loading invoice..."); return }
     val po = inv.purchase
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = po.invoiceNumber, subtitle = po.supplierName, onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -426,7 +428,7 @@ fun PurchaseInvoiceScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
                             Text(po.supplierName, style = AppTypography.HeadlineMedium, color = AppColors.DeepPurple)
-                            Text("Date: ${FormatUtils.formatDate(po.purchaseDate)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("Date: ${FormatUtils.formatDate(po.purchaseDate)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         when (po.status) {
                             PurchaseStatus.CONFIRMED -> AppSuccessBadge("Confirmed")
@@ -440,11 +442,11 @@ fun PurchaseInvoiceScreen(
                 AppCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(item.medicineName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                            Text("Batch ${item.batchNumber} • Exp ${FormatUtils.formatDate(item.expiryDate)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text(item.medicineName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Batch ${item.batchNumber} • Exp ${FormatUtils.formatDate(item.expiryDate)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("${item.quantity} × ${FormatUtils.formatCurrency(item.unitCost)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("${item.quantity} × ${FormatUtils.formatCurrency(item.unitCost)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(FormatUtils.formatCurrency(item.lineTotal), style = AppTypography.TitleSmall, color = AppColors.DeepPurple)
                         }
                     }
@@ -480,7 +482,7 @@ fun PurchaseHistoryScreen(
     viewModel: PurchaseViewModel
 ) {
     val purchases by viewModel.purchases.collectAsState()
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Purchase History", subtitle = "${purchases.size} purchase order(s)", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -503,8 +505,8 @@ private fun PurchaseSummaryCard(po: Purchase, onClick: () -> Unit) {
     AppCard(onClick = onClick) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(po.supplierName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                Text("${po.invoiceNumber} • ${FormatUtils.formatDate(po.purchaseDate)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                Text(po.supplierName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text("${po.invoiceNumber} • ${FormatUtils.formatDate(po.purchaseDate)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(FormatUtils.formatCurrency(po.totalAmount), style = AppTypography.TitleMedium.copy(fontWeight = FontWeight.Bold), color = AppColors.DeepPurple)
@@ -521,7 +523,7 @@ private fun PurchaseSummaryCard(po: Purchase, onClick: () -> Unit) {
 @Composable
 private fun PurchaseTotalLine(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = AppTypography.BodySmall, color = AppColors.TextSecondary)
-        Text(value, style = AppTypography.BodyMedium, color = AppColors.TextPrimary)
+        Text(label, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = AppTypography.BodyMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }

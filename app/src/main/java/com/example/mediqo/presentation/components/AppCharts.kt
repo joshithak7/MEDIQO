@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.components
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -135,7 +137,7 @@ fun AppLineChart(
                 Text(
                     text = point.label,
                     style = AppTypography.LabelSmall,
-                    color = AppColors.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
@@ -208,7 +210,7 @@ fun AppBarChart(
                 Text(
                     text = pt.label,
                     style = AppTypography.LabelSmall,
-                    color = AppColors.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
@@ -279,7 +281,7 @@ fun AppDonutChart(
                 Text(
                     text = centerLabel,
                     style = AppTypography.LabelSmall,
-                    color = AppColors.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -299,7 +301,7 @@ fun AppDonutChart(
                     Text(
                         text = slice.label,
                         style = AppTypography.BodySmall,
-                        color = AppColors.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -307,7 +309,7 @@ fun AppDonutChart(
                     Text(
                         text = "${((slice.value / total) * 100).toInt()}%",
                         style = AppTypography.LabelSmall,
-                        color = AppColors.TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -331,7 +333,7 @@ fun AppHorizontalRatioBar(
             Text(
                 text = label,
                 style = AppTypography.BodySmall,
-                color = AppColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -340,7 +342,7 @@ fun AppHorizontalRatioBar(
             Text(
                 text = valueText,
                 style = AppTypography.LabelSmall,
-                color = AppColors.TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(modifier = Modifier.height(6.dp))

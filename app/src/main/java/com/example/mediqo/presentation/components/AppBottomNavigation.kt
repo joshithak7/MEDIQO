@@ -1,6 +1,11 @@
 package com.example.mediqo.presentation.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,18 +22,23 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Medication
-import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -37,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mediqo.theme.AppColors
 import com.example.mediqo.theme.AppDimensions
 import com.example.mediqo.theme.AppTypography
+import com.example.mediqo.theme.LocalGlassTokens
 
 enum class BottomNavItem(
     val label: String,
@@ -56,82 +67,131 @@ fun AppBottomNavigation(
     onItemSelected: (BottomNavItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = AppColors.Surface,
-        shadowElevation = AppDimensions.ElevationLG,
-        shape = RoundedCornerShape(topStart = AppDimensions.RadiusXL, topEnd = AppDimensions.RadiusXL)
+    val glass = LocalGlassTokens.current
+    val navShape = RoundedCornerShape(AppDimensions.RadiusXXL)
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-        Row(
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .height(AppDimensions.BottomNavHeight)
-                .padding(horizontal = AppDimensions.SpaceXS),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
+                .shadow(
+                    elevation = 14.dp,
+                    shape = navShape,
+                    ambientColor = AppColors.PrimaryPurple.copy(alpha = if (glass.isDark) 0.35f else 0.16f),
+                    spotColor = AppColors.PrimaryPurple.copy(alpha = if (glass.isDark) 0.35f else 0.16f)
+                ),
+            color = glass.navSurface,
+            shape = navShape,
+            border = BorderStroke(1.dp, glass.border)
         ) {
-            BottomNavItem.entries.forEach { item ->
-                val isSelected = isBottomItemSelected(item, currentRoute)
-                val isScan = item == BottomNavItem.SCAN
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(AppDimensions.RadiusMD))
-                        .semantics(mergeDescendants = true) {}
-                        .clickable(
-                            role = Role.Tab,
-                            onClick = { onItemSelected(item) }
-                        )
-                        .padding(vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    if (isScan) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isSelected) AppColors.DeepPurple else AppColors.PrimaryPurple
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = item.icon,
-                                contentDescription = item.label,
-                                tint = AppColors.Surface,
-                                modifier = Modifier.size(AppDimensions.IconMD)
-                            )
-                        }
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(AppDimensions.RadiusPill))
-                                .background(
-                                    if (isSelected) AppColors.LightLavender else AppColors.Surface
-                                )
-                                .padding(horizontal = 14.dp, vertical = 4.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = item.icon,
-                                contentDescription = item.label,
-                                tint = if (isSelected) AppColors.PrimaryPurple else AppColors.TextMuted,
-                                modifier = Modifier.size(AppDimensions.IconMD)
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = item.label,
-                        style = AppTypography.LabelSmall.copy(
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                        ),
-                        color = if (isSelected || isScan) AppColors.PrimaryPurple else AppColors.TextMuted,
-                        maxLines = 1
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(AppDimensions.BottomNavHeight)
+                    .padding(horizontal = AppDimensions.SpaceXS),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BottomNavItem.entries.forEach { item ->
+                    val isSelected = isBottomItemSelected(item, currentRoute)
+                    val isScan = item == BottomNavItem.SCAN
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (isSelected) 1.08f else 1f,
+                        animationSpec = tween(180),
+                        label = "navIconScale"
                     )
+                    val pillColor by animateColorAsState(
+                        targetValue = if (isSelected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            Color.Transparent
+                        },
+                        animationSpec = tween(200),
+                        label = "navPillColor"
+                    )
+                    val tintColor by animateColorAsState(
+                        targetValue = if (isSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            glass.textMuted
+                        },
+                        animationSpec = tween(200),
+                        label = "navTintColor"
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(AppDimensions.RadiusMD))
+                            .semantics(mergeDescendants = true) {}
+                            .clickable(
+                                role = Role.Tab,
+                                onClick = { onItemSelected(item) }
+                            )
+                            .padding(vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        if (isScan) {
+                            Box(
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .scale(iconScale)
+                                    .shadow(
+                                        elevation = 8.dp,
+                                        shape = CircleShape,
+                                        ambientColor = AppColors.PrimaryPurple.copy(alpha = 0.45f),
+                                        spotColor = AppColors.PrimaryPurple.copy(alpha = 0.45f)
+                                    )
+                                    .clip(CircleShape)
+                                    .background(AppColors.PurpleHeroGradient)
+                                    .border(
+                                        width = 1.dp,
+                                        color = Color.White.copy(alpha = 0.35f),
+                                        shape = CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = item.label,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(AppDimensions.IconMD)
+                                )
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(AppDimensions.RadiusPill))
+                                    .background(pillColor)
+                                    .padding(horizontal = 14.dp, vertical = 4.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = item.label,
+                                    tint = tintColor,
+                                    modifier = Modifier
+                                        .size(AppDimensions.IconMD)
+                                        .scale(iconScale)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = item.label,
+                            style = AppTypography.LabelSmall.copy(
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                            ),
+                            color = if (isSelected || isScan) MaterialTheme.colorScheme.primary else glass.textMuted,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }

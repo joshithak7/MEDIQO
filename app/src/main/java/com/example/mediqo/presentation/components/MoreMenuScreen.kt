@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.components
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -115,7 +117,7 @@ fun MoreMenuScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppColors.Background)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         AppTopBar(
             title = "MEDIQO Modules",
@@ -142,7 +144,7 @@ fun MoreMenuScreen(
                     Text(
                         text = "Access expiry tracking, reorder intelligence, suppliers, purchases, analytics, and pharmacy settings.",
                         style = AppTypography.BodySmall,
-                        color = AppColors.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -173,12 +175,12 @@ fun MoreMenuScreen(
                             Text(
                                 text = item.title,
                                 style = AppTypography.TitleMedium,
-                                color = AppColors.TextPrimary
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = item.subtitle,
                                 style = AppTypography.BodySmall,
-                                color = AppColors.TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Icon(

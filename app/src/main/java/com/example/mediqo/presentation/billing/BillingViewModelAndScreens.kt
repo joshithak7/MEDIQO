@@ -1,5 +1,7 @@
 package com.example.mediqo.presentation.billing
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -242,7 +244,7 @@ fun CreateNewBillScreen(
     val s by viewModel.state.collectAsState()
     val totals = viewModel.computeTotals(s)
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(
             title = "QuickBill POS",
             subtitle = "Create new pharmacy invoice",
@@ -277,7 +279,7 @@ fun CreateNewBillScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Search & Add Medicines", style = AppTypography.TitleLarge, color = AppColors.DeepPurple)
-                            Text("Only non-expired saleable stock is eligible.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("Only non-expired saleable stock is eligible.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Icon(Icons.Rounded.Search, contentDescription = null, tint = AppColors.PrimaryPurple)
                     }
@@ -299,7 +301,7 @@ fun CreateNewBillScreen(
             }
             item {
                 AppCard {
-                    Text("Payment Method", style = AppTypography.TitleSmall, color = AppColors.TextSecondary)
+                    Text("Payment Method", style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PaymentMethod.entries.forEach { method ->
@@ -345,7 +347,7 @@ fun MedicineSearchBillScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(
             title = "Search Medicines",
             subtitle = "${state.cartItems.sumOf { it.quantity }} unit(s) in cart",
@@ -365,8 +367,8 @@ fun MedicineSearchBillScreen(
                 AppCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(item.medicine.name, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                            Text("${item.medicine.genericName} • ${FormatUtils.formatCurrency(item.medicine.sellingPrice)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text(item.medicine.name, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("${item.medicine.genericName} • ${FormatUtils.formatCurrency(item.medicine.sellingPrice)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.height(4.dp))
                             if (item.saleableQuantity > 0) AppSuccessBadge("${item.saleableQuantity} saleable") else AppErrorBadge("Out of saleable stock")
                         }
@@ -393,7 +395,7 @@ fun BillingCartScreen(
     val s by viewModel.state.collectAsState()
     val totals = viewModel.computeTotals(s)
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         AppTopBar(title = "Billing Cart", subtitle = "${s.cartItems.size} line item(s)", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -408,8 +410,8 @@ fun BillingCartScreen(
                     AppCard {
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(item.medicineName, style = AppTypography.TitleMedium, color = AppColors.TextPrimary)
-                                Text("Batch ${item.batchNumber} • ${item.availableQuantity} avail • ${FormatUtils.formatCurrency(item.unitPrice)}/unit", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                                Text(item.medicineName, style = AppTypography.TitleMedium, color = MaterialTheme.colorScheme.onSurface)
+                                Text("Batch ${item.batchNumber} • ${item.availableQuantity} avail • ${FormatUtils.formatCurrency(item.unitPrice)}/unit", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             IconButton(onClick = { viewModel.removeFromCart(item.batchId) }) {
                                 Icon(Icons.Rounded.Delete, "Remove", tint = AppColors.ErrorRed)
@@ -466,7 +468,7 @@ fun InvoicePreviewScreen(
         viewModel.saleCompleted.collect { saleId -> onSaleGenerated(saleId) }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = "Invoice Preview", subtitle = "Confirm before deducting stock", onBackClick = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -477,9 +479,9 @@ fun InvoicePreviewScreen(
             item {
                 AppCard {
                     Text(profile.pharmacyName, style = AppTypography.HeadlineMedium, color = AppColors.DeepPurple)
-                    Text("DL: ${profile.drugLicenseNo} • GST: ${profile.gstNumber}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("DL: ${profile.drugLicenseNo} • GST: ${profile.gstNumber}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Bill To: ${s.customerName}", style = AppTypography.TitleSmall, color = AppColors.TextPrimary)
+                    Text("Bill To: ${s.customerName}", style = AppTypography.TitleSmall, color = MaterialTheme.colorScheme.onSurface)
                     AppLavenderBadge("Payment: ${s.paymentMethod.label}")
                 }
             }
@@ -488,8 +490,8 @@ fun InvoicePreviewScreen(
                     s.cartItems.forEach { item ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(item.medicineName, style = AppTypography.BodyMedium, color = AppColors.TextPrimary)
-                                Text("${item.batchNumber} • ${item.quantity} × ${FormatUtils.formatCurrency(item.unitPrice)}", style = AppTypography.LabelSmall, color = AppColors.TextSecondary)
+                                Text(item.medicineName, style = AppTypography.BodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                                Text("${item.batchNumber} • ${item.quantity} × ${FormatUtils.formatCurrency(item.unitPrice)}", style = AppTypography.LabelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text(FormatUtils.formatCurrency(item.lineTotal), style = AppTypography.TitleSmall, color = AppColors.DeepPurple)
                         }
@@ -529,7 +531,7 @@ fun GeneratedBillScreen(
     val sale = saleWithItems.sale
     var exportStatus by remember { mutableStateOf<String?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppColors.Background)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppTopBar(title = sale.invoiceNumber, subtitle = "Sale confirmed & inventory updated", onBackClick = onDone)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -543,7 +545,7 @@ fun GeneratedBillScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text("Invoice Generated Successfully", style = AppTypography.TitleMedium, color = AppColors.SuccessGreen)
-                            Text("Stock deducted atomically via Room transaction.", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                            Text("Stock deducted atomically via Room transaction.", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -551,13 +553,13 @@ fun GeneratedBillScreen(
             item {
                 AppCard {
                     Text(profile.pharmacyName, style = AppTypography.HeadlineMedium, color = AppColors.DeepPurple)
-                    Text("${sale.customerName} • ${FormatUtils.formatDate(sale.saleDate)}", style = AppTypography.BodySmall, color = AppColors.TextSecondary)
+                    Text("${sale.customerName} • ${FormatUtils.formatDate(sale.saleDate)}", style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(6.dp))
                     AppLavenderBadge(sale.paymentMethod.label)
                     Spacer(modifier = Modifier.height(10.dp))
                     saleWithItems.items.forEach { item ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("${item.medicineName} (x${item.quantity})", style = AppTypography.BodyMedium, color = AppColors.TextPrimary)
+                            Text("${item.medicineName} (x${item.quantity})", style = AppTypography.BodyMedium, color = MaterialTheme.colorScheme.onSurface)
                             Text(FormatUtils.formatCurrency(item.lineTotal), style = AppTypography.TitleSmall, color = AppColors.DeepPurple)
                         }
                     }
@@ -593,7 +595,7 @@ fun GeneratedBillScreen(
 @Composable
 private fun BillingRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = AppTypography.BodySmall, color = AppColors.TextSecondary)
-        Text(value, style = AppTypography.BodyMedium, color = AppColors.TextPrimary)
+        Text(label, style = AppTypography.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = AppTypography.BodyMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
